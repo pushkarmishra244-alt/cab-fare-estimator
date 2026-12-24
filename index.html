@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patna Cab Fare Estimator — Ezsites</title>
+<meta name="description" content="Estimate cab fares across Patna areas, compare vehicle types, and build a WhatsApp booking enquiry.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b1220;color:#eef2ff}
+header{padding:22px 5vw;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #26314d;background:linear-gradient(120deg,#0b1220,#16264a)}
+.logo{font-family:Archivo;font-weight:900;font-size:clamp(24px,4vw,40px);letter-spacing:-.03em}.logo span{color:#ffb703}.logo small{display:block;font-size:11px;letter-spacing:.24em;color:#9fb3d9;text-transform:uppercase}
+.pill{border:1px solid #ffb703;color:#ffb703;border-radius:999px;padding:8px 14px;font-weight:800;white-space:nowrap}
+main{max-width:1180px;margin:auto;padding:30px 20px 50px}h1{font-family:Archivo;font-size:clamp(34px,5.5vw,62px);line-height:.98;margin:6px 0;letter-spacing:-.04em}h1 em{color:#ffb703;font-style:normal}
+.sub{color:#b9c6e4;line-height:1.6;max-width:680px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;margin-top:24px}
+.card{background:#121c33;border:1px solid #26314d;border-radius:22px;padding:22px}.card h2{font-family:Archivo;margin:0 0 6px;font-size:21px}
+label{font-weight:800;font-size:13px;display:block;margin:14px 0 6px;color:#cdd9f5}
+select,input{width:100%;padding:13px;border-radius:12px;border:1px solid #34466e;background:#0b1220;color:#fff;font:inherit}
+.route{display:grid;grid-template-columns:1fr 44px 1fr;gap:10px;align-items:end}.swap{height:48px;border-radius:50%;border:1px solid #ffb703;background:transparent;color:#ffb703;font-size:19px;cursor:pointer}
+.vehicles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.veh{border:1px solid #34466e;background:#0b1220;color:#eef2ff;border-radius:16px;padding:14px;text-align:left;cursor:pointer;font:inherit}
+.veh b{font-family:Archivo;font-size:17px;display:block}.veh span{color:#9fb3d9;font-size:13px}.veh.sel{border-color:#ffb703;background:#2a2110;box-shadow:0 0 0 1px #ffb703}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg button{padding:13px;border-radius:12px;border:1px solid #34466e;background:#0b1220;color:#eef2ff;font:inherit;font-weight:800;cursor:pointer}.seg button.sel{background:#ffb703;color:#111;border-color:#ffb703}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fare{font-family:Archivo;font-size:clamp(38px,6vw,58px);font-weight:900;color:#ffb703;line-height:1;margin:10px 0}
+.rows div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #2b3a5f;color:#cdd9f5}.rows b{color:#fff}
+.note{background:#2a2110;border:1px solid #ffb703;color:#ffe1a1;border-radius:14px;padding:13px 15px;line-height:1.55;font-size:14px;margin-top:16px}
+.btn{display:inline-block;border:0;background:#25d366;color:#062b16;border-radius:999px;padding:14px 22px;font-weight:900;cursor:pointer;font:inherit;text-decoration:none;text-align:center}
+.btn.alt{background:#ffb703;color:#111}.btn.ghost{background:transparent;color:#eef2ff;border:1px solid #34466e}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+textarea{width:100%;min-height:150px;padding:13px;border-radius:12px;border:1px solid #34466e;background:#0b1220;color:#eef2ff;font:inherit;line-height:1.55}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #26314d;font-size:14px}th{color:#9fb3d9}td:last-child,th:last-child{text-align:right}
+.foot{text-align:center;padding:26px;color:#9fb3d9}.foot a{color:#ffb703;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#ffb703;color:#111;padding:13px 20px;border-radius:999px;font-weight:900;transition:.25s;z-index:9}.toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.route{grid-template-columns:1fr}.swap{width:48px;margin:auto;transform:rotate(90deg)}.grid2{grid-template-columns:1fr}.pill{display:none}}
+</style></head><body>
+<header><div class="logo"><small>Ezsites · Patna tool</small>CAB FARE <span>ESTIMATOR</span></div><div class="pill">Estimate pehle, booking baad mein 🚕</div></header>
+<main>
+<h1>Patna cab fare,<br><em>andaaz pehle.</em></h1>
+<p class="sub">Pick pickup &amp; drop areas, choose a vehicle, and get an estimated fare range — then send a ready-made WhatsApp enquiry to any cab operator. Distances and fares are <b>estimates only</b>; final fare is whatever you and the operator agree.</p>
+
+<div class="layout">
+<section class="card"><h2>Your trip</h2>
+<div class="route">
+<div><label>Pickup area</label><select id="from"></select></div>
+<button class="swap" id="swap" title="Swap pickup and drop">⇄</button>
+<div><label>Drop area</label><select id="to"></select></div>
+</div>
+<label>Vehicle type</label><div class="vehicles" id="vehicles"></div>
+<label>Trip type</label>
+<div class="seg"><button id="oneway" class="sel">One-way</button><button id="round">Round trip</button></div>
+<div class="grid2">
+<div><label>Waiting time (minutes, round trip)</label><input type="number" id="wait" min="0" max="600" value="0"></div>
+<div><label>Toll / parking you expect (₹)</label><input type="number" id="extra" min="0" max="5000" value="0"></div>
+</div>
+<div class="note">⚠️ <b>Disclaimer:</b> Distances are approximate road estimates between area centres, and per-km rates are typical Patna market ranges — not any operator's official tariff. Traffic, route, night charges, tolls and demand can change the final fare. Always confirm the total before starting the trip.</div>
+</section>
+
+<aside class="card"><h2>Estimated fare</h2>
+<div class="fare" id="fareRange">—</div>
+<div id="fareMid" style="color:#9fb3d9;font-weight:700"></div>
+<div class="rows" id="breakdown" style="margin-top:14px"></div>
+<h2 style="margin-top:24px">Compare all vehicles</h2>
+<table><thead><tr><th>Vehicle</th><th>Seats</th><th>Est. fare</th></tr></thead><tbody id="compare"></tbody></table>
+</aside>
+</div>
+
+<section class="card" style="margin-top:24px"><h2>WhatsApp enquiry builder</h2>
+<p class="sub" style="margin:4px 0 0">Enter the cab operator's number (any operator you choose) and your trip details. We build the message — you review and send it from your own WhatsApp.</p>
+<div class="grid2">
+<div><label>Operator WhatsApp number</label><input id="opNum" inputmode="numeric" placeholder="10-digit number"></div>
+<div><label>Your name</label><input id="pName" placeholder="e.g. Rahul"></div>
+<div><label>Date</label><input type="date" id="pDate"></div>
+<div><label>Time</label><input type="time" id="pTime"></div>
+<div><label>Passengers</label><input type="number" id="pPax" min="1" max="12" value="2"></div>
+<div><label>Exact pickup landmark (optional)</label><input id="pLand" placeholder="e.g. Near Patna Junction Gate 2"></div>
+</div>
+<label>Message preview (editable)</label><textarea id="msg"></textarea>
+<div class="actions">
+<a class="btn" id="waLink" target="_blank" rel="noopener" href="#">Send on WhatsApp ↗</a>
+<button class="btn alt" id="copyMsg">Copy message</button>
+<button class="btn ghost" id="regen">Regenerate message</button>
+</div>
+<p class="sub" id="waHint" style="font-size:13px"></p>
+</section>
+</main>
+<footer class="foot">Built by <a href="https://pushkar-portfolio-six.vercel.app" target="_blank" rel="noopener">Pushkar Mishra · Ezsites</a> — cab fleet owner? Get a booking website like this for your business.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// Approximate area-centre coordinates (for distance estimation only)
+const AREAS=[
+["Patna Junction",25.6022,85.1376],["Patna Airport (Jai Prakash Narayan Intl.)",25.5913,85.0877],
+["Gandhi Maidan",25.6170,85.1453],["Dak Bungalow / Frazer Road",25.6119,85.1335],
+["Boring Road",25.6178,85.1205],["Bailey Road / Patliputra",25.6219,85.1043],
+["Rajendra Nagar",25.6037,85.1659],["Kankarbagh",25.5947,85.1635],
+["Exhibition Road",25.6100,85.1400],["Ashiana Nagar",25.6050,85.0950],
+["Danapur",25.6320,85.0450],["Saguna More",25.6030,85.0530],
+["Anisabad",25.5800,85.1170],["Phulwari Sharif",25.5770,85.0830],
+["Bihta",25.5600,84.8700],["Patna City / Chowk",25.5940,85.2230],
+["Gulzarbagh",25.5980,85.1930],["Hajipur",25.6850,85.2090],
+["Sonpur",25.6970,85.1760],["Fatuha",25.5030,85.3130]];
+const VEHICLES=[
+{id:"hatch",name:"Hatchback",ex:"Swift / i10 type",seats:4,base:120,perKm:14,minKm:5,waitPerHr:120},
+{id:"sedan",name:"Sedan",ex:"Dzire / Aura type",seats:4,base:150,perKm:17,minKm:5,waitPerHr:150},
+{id:"suv",name:"SUV (6–7 seater)",ex:"Ertiga / Rumion type",seats:6,base:220,perKm:23,minKm:8,waitPerHr:200},
+{id:"innova",name:"Innova / Crysta",ex:"Premium family travel",seats:7,base:350,perKm:32,minKm:10,waitPerHr:300}];
+let veh="sedan",trip="oneway",msgDirty=false;
+function fillAreas(){const opts=AREAS.map((a,i)=>'<option value="'+i+'">'+a[0]+'</option>').join("");$("from").innerHTML=opts;$("to").innerHTML=opts;$("from").value=0;$("to").value=1}
+function haversine(a,b){const R=6371,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[2]-a[2])*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function roadKm(){const a=AREAS[+$("from").value],b=AREAS[+$("to").value];if(a===b)return 2;return Math.max(2,haversine(a,b)*1.32)} // 1.32 = typical road-vs-straight-line factor
+function estimate(v){const oneWay=roadKm();const km=trip==="round"?oneWay*2:oneWay;const billKm=Math.max(km,v.minKm);
+ const distFare=billKm*v.perKm;const waitFare=trip==="round"?(+$("wait").value||0)/60*v.waitPerHr:0;const extra=+$("extra").value||0;
+ const total=v.base+distFare+waitFare+extra;return{oneWay,km,billKm,distFare,waitFare,extra,total,low:total*0.9,high:total*1.12}}
+function money(n){return"₹"+(Math.round(n/10)*10).toLocaleString("en-IN")}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function renderVehicles(){$("vehicles").innerHTML=VEHICLES.map(v=>'<button class="veh'+(v.id===veh?" sel":"")+'" data-v="'+v.id+'"><b>'+v.name+'</b><span>'+v.ex+' · '+v.seats+' seats<br>Base '+money(v.base)+' · '+money(v.perKm)+'/km</span></button>').join("");
+ document.querySelectorAll(".veh").forEach(b=>b.onclick=()=>{veh=b.dataset.v;renderVehicles();calc()})}
+function calc(){
+ const v=VEHICLES.find(x=>x.id===veh),e=estimate(v);
+ $("fareRange").textContent=money(e.low)+" – "+money(e.high);
+ $("fareMid").textContent="Typical estimate ≈ "+money(e.total)+" · "+AREAS[+$("from").value][0]+" → "+AREAS[+$("to").value][0]+(trip==="round"?" (round trip)":"");
+ const rows=[["Approx. one-way distance",e.oneWay.toFixed(1)+" km (estimate)"],["Billed distance",e.billKm.toFixed(1)+" km"+(e.billKm>e.km?" (min. "+v.minKm+" km)":"")],
+ ["Base fare ("+v.name+")",money(v.base)],["Distance fare @ "+money(v.perKm)+"/km",money(e.distFare)]];
+ if(e.waitFare)rows.push(["Waiting charge",money(e.waitFare)]);
+ if(e.extra)rows.push(["Toll / parking (your input)",money(e.extra)]);
+ rows.push(["Estimated total",money(e.total)]);
+ $("breakdown").innerHTML=rows.map(r=>"<div><span>"+r[0]+"</span><b>"+r[1]+"</b></div>").join("");
+ $("compare").innerHTML=VEHICLES.map(x=>{const c=estimate(x);return"<tr"+(x.id===veh?' style="color:#ffb703;font-weight:800"':"")+"><td>"+x.name+"</td><td>"+x.seats+"</td><td>"+money(c.low)+" – "+money(c.high)+"</td></tr>"}).join("");
+ if(!msgDirty)buildMsg();
+ updateWa();
+}
+function buildMsg(){
+ const v=VEHICLES.find(x=>x.id===veh),e=estimate(v);
+ const date=$("pDate").value?new Date($("pDate").value+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"(date to confirm)";
+ const time=$("pTime").value?new Date("2000-01-01T"+$("pTime").value).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"(time to confirm)";
+ $("msg").value="Namaste, main "+($("pName").value.trim()||"___")+". Mujhe cab chahiye:\n"
+ +"• Pickup: "+AREAS[+$("from").value][0]+($("pLand").value.trim()?" ("+$("pLand").value.trim()+")":"")+"\n"
+ +"• Drop: "+AREAS[+$("to").value][0]+"\n"
+ +"• Trip: "+(trip==="round"?"Round trip":"One-way")+" · Vehicle: "+v.name+"\n"
+ +"• Date/Time: "+date+", "+time+"\n"
+ +"• Passengers: "+($("pPax").value||1)+"\n"
+ +"Online estimate "+money(e.low)+"–"+money(e.high)+" aaya hai. Kripya apna final fare confirm karein. Dhanyavaad!";
+}
+function updateWa(){
+ let d=$("opNum").value.replace(/\D/g,"");if(d.length===10)d="91"+d;
+ const ok=d.length===12&&d.startsWith("91");
+ $("waLink").href=ok?"https://wa.me/"+d+"?text="+encodeURIComponent($("msg").value):"#";
+ $("waLink").style.opacity=ok?1:.45;
+ $("waHint").textContent=ok?"Opens WhatsApp chat with +"+d+" — review the message there before sending.":"Enter a valid 10-digit operator number to enable the WhatsApp button. The number is only used to build this link; nothing is stored or sent by this page.";
+}
+$("waLink").addEventListener("click",e=>{if($("waLink").getAttribute("href")==="#"){e.preventDefault();toast("Pehle operator ka sahi number daalo")}});
+$("swap").onclick=()=>{const f=$("from").value;$("from").value=$("to").value;$("to").value=f;calc()};
+$("oneway").onclick=()=>{trip="oneway";$("oneway").classList.add("sel");$("round").classList.remove("sel");calc()};
+$("round").onclick=()=>{trip="round";$("round").classList.add("sel");$("oneway").classList.remove("sel");calc()};
+["from","to","wait","extra","pName","pDate","pTime","pPax","pLand"].forEach(id=>$(id).addEventListener("input",calc));
+$("opNum").addEventListener("input",updateWa);
+$("msg").addEventListener("input",()=>{msgDirty=true;updateWa()});
+$("regen").onclick=()=>{msgDirty=false;buildMsg();updateWa();toast("Message regenerated from trip details")};
+$("copyMsg").onclick=async()=>{try{await navigator.clipboard.writeText($("msg").value);toast("Message copied")}catch(e){$("msg").select();toast("Select + copy manually")}};
+// default date = tomorrow
+const t=new Date(Date.now()+864e5);$("pDate").value=t.toISOString().slice(0,10);$("pTime").value="10:00";
+fillAreas();renderVehicles();calc();
+</script></body></html>
